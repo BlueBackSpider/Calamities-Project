@@ -54,8 +54,22 @@ body {
 
 /* --- Map styles --- */
 
-.leaflet-container {
-  height: '100vh';
-  width: '100%';
-  background-color: #1a1a1a; /* Custom hex color */
+/* --- Error message styles --- */
+
+.empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #98a0ad;
+  background: #1a1a1a;
+}
+
+.sidebar .error {
+  margin-top: 8px;
+  color: #ff6b6b;
+}
+
+.sidebar input[type='file'] {
+  margin-top: 8px;
+  max-width: 100%;
 }
