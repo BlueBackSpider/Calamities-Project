@@ -1,30 +1,24 @@
 import { useEffect } from 'react';
 import L from 'leaflet';
 import { ImageOverlay, MapContainer, useMap } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css'; // without this the map renders as a broken jumble of tiles/controls
+import 'leaflet/dist/leaflet.css';
 
-// 1. The image. Put your file in the project's public/ folder and set its
-//    real pixel size here (right-click the file > Properties / Get Info).
 const IMAGE_URL = '/map.jpg';
-const WIDTH = 2000;
-const HEIGHT = 1400;
+const WIDTH = 2048;
+const HEIGHT = 1152;
 
-// 2. The bounds. In CRS.Simple a position is [y, x] (Leaflet calls them
-//    lat/lng), and y counts UP from the bottom. So the image's bottom-left
-//    corner is [0, 0] and its top-right corner is [HEIGHT, WIDTH].
 const BOUNDS: L.LatLngBoundsExpression = [
   [0, 0],
   [HEIGHT, WIDTH],
 ];
 
-// 3. A tiny helper component. Anything that needs the Leaflet map object has
-//    to live *inside* <MapContainer> and get it with useMap().
+
 function FitToImage() {
   const map = useMap();
   useEffect(() => {
     map.fitBounds(BOUNDS); // zoom and centre so the whole image is visible
   }, [map]);
-  return null; // it draws nothing, it only runs the effect
+  return null;
 }
 
 export default function App() {
