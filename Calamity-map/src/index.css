@@ -54,6 +54,12 @@ body {
 
 /* --- Map styles --- */
 
+.placing .leaflet-container,
+.placing .leaflet-grab,
+.placing .leaflet-interactive {
+  cursor: crosshair;
+}
+
 /* --- Error message styles --- */
 
 .empty {
