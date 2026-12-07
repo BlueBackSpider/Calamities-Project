@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import { loadImage, type LoadedMap } from './LoadImage';
-import L from 'leaflet';
-import { ImageOverlay, MapContainer, useMap } from 'react-leaflet';
+import L, { LatLng } from 'leaflet';
+import { ImageOverlay, MapContainer, useMap, Marker, useMapEvents } from 'react-leaflet';
 import './index.css';
 import 'leaflet/dist/leaflet.css';
+
+interface MarkerData {
+  id: string;
+  position: LatLng;
+}
 
 function FitToImage({ width, height }: { width: number; height: number }) {
   const map = useMap();
@@ -17,11 +22,37 @@ function FitToImage({ width, height }: { width: number; height: number }) {
   return null;
 }
 
+function LocationMarkers({
+  markers,
+  placing,
+  onPlace,
+}: {
+  markers: MarkerData[];
+  placing: boolean;
+  onPlace: (position: LatLng) => void;
+}) {
+  useMapEvents({
+    click(e) {
+      if (placing) onPlace(e.latlng);
+    },
+  });
+
+  return (
+    <>
+      {markers.map((m) => (
+        <Marker key={m.id} position={m.position} />
+      ))}
+    </>
+  );
+}
+
 export default function App() {
 
   // State: values React remembers between renders. Changing one re-renders.
   const [map, setMap] = useState<LoadedMap | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [markers, setMarkers] = useState<MarkerData[]>([]);
+  const [placing, setPlacing] = useState(false);
  
   async function handleFile(file: File) {
     try {
@@ -35,11 +66,16 @@ export default function App() {
     }
   }
 
+  function addMarker(position: LatLng) {
+  setMarkers((prevMarkers) => [...prevMarkers, { id: crypto.randomUUID(), position }]);
+  setPlacing(false); // Stop placing after adding a marker
+}
+
   return (
     <div className="app">
-      <Sidebar mapName={map?.name ?? null} error={error} onFile={handleFile} />
+      <Sidebar mapName={map?.name ?? null} error={error} onFile={handleFile} placing={placing} onTogglePlacing={() => setPlacing((p) => !p)}/>
       
-      <main className="map-area">
+      <main className={placing ? 'map-area placing' : 'map-area'}>
         {map ? (
           <MapContainer
             key={map.url} // forces a full re-render when the image changes
@@ -60,6 +96,7 @@ export default function App() {
                 ]}
               />
               <FitToImage width={map.width} height={map.height} />
+              <LocationMarkers markers={markers} placing={placing} onPlace={addMarker} />
           </MapContainer>
         ) : (
           <div className="empty">Choose a map image in the sidebar to get started.</div>

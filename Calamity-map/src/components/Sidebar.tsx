@@ -5,9 +5,11 @@ interface SidebarProps {
   mapName: string | null;
   error: string | null;
   onFile: (file: File) => void;
+  placing: boolean;
+  onTogglePlacing: () => void;
 }
  
-export default function Sidebar({ mapName, error, onFile }: SidebarProps) {
+export default function Sidebar({ mapName, error, onFile, placing, onTogglePlacing }: SidebarProps) {
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     // Clear the input so picking the same file again still triggers onChange.
@@ -28,7 +30,9 @@ export default function Sidebar({ mapName, error, onFile }: SidebarProps) {
 
         <section>
             <h2>Markers</h2>
-            <p>Nothing on the map yet.</p>
+            <button onClick={onTogglePlacing} disabled={mapName === null}>
+            {placing ? 'Cancel' : 'Place marker'}
+            </button>
         </section>
  
         <section>
